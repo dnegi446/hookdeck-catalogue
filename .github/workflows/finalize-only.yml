@@ -1,0 +1,54 @@
+name: Finalize only
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Catalogue run id whose artifacts to use"
+permissions:
+  contents: write
+  actions: read
+jobs:
+  finalize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - uses: actions/download-artifact@v4
+        with: { name: raw, path: data, run-id: "${{ inputs.run_id }}", github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "verify-*", path: data, merge-multiple: true, run-id: "${{ inputs.run_id }}", github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "rescue-*", path: data, merge-multiple: true, run-id: "${{ inputs.run_id }}", github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "rescue2-*", path: data, merge-multiple: true, run-id: "${{ inputs.run_id }}", github-token: "${{ github.token }}" }
+      - name: Last approved catalogue (for comparison and fallback)
+        run: git show origin/catalogue-draft:data/catalogue.json > data/prev-catalogue.json 2>/dev/null || echo "none yet"
+      - name: Apply rules
+        run: node tools/finalize.mjs 2>&1 | tee /tmp/finalize.log
+      - name: Publish to branch catalogue-draft
+        run: |
+          set -x
+          exec > >(tee /tmp/publish.log) 2>&1
+          node -e "const fs=require('fs');const o={};for(const f of fs.readdirSync('data'))if(/^verify-shard-\d+\.json$/.test(f))Object.assign(o,JSON.parse(fs.readFileSync('data/'+f)));for(const k in o)if(o[k].fail)delete o[k];fs.writeFileSync('data/verify-cache.json',JSON.stringify(o));const r={};for(const f of fs.readdirSync('data'))if(/^rescue-shard-\d+\.json$/.test(f))Object.assign(r,JSON.parse(fs.readFileSync('data/'+f)));fs.writeFileSync('data/rescue-cache.json',JSON.stringify(r));const r2={};for(const f of fs.readdirSync('data'))if(/^rescue2-shard-\d+\.json$/.test(f))Object.assign(r2,JSON.parse(fs.readFileSync('data/'+f)));fs.writeFileSync('data/rescue2-cache.json',JSON.stringify(r2))"
+          if [ ! -f data/catalogue.json ] && [ -f data/prev-catalogue.json ]; then cp data/prev-catalogue.json data/catalogue.json; echo "gates failed: kept previous catalogue"; fi
+          git config user.name "hookdeck-bot"; git config user.email "bot@users.noreply.github.com"
+          # the draft branch holds data only (no workflow files), so the push never needs the "workflows" permission
+          rm -rf /tmp/pub && mkdir /tmp/pub
+          for f in data/catalogue.json data/catalogue.csv data/qa-report.json data/pending.json data/verify-cache.json data/rescue-cache.json data/rescue2-cache.json; do [ -f $f ] && cp $f /tmp/pub/; done
+          git checkout --orphan catalogue-draft-new
+          git rm -rf -q --cached . ; git clean -fdxq
+          mkdir -p data && cp /tmp/pub/* data/
+          git add -f data
+          git commit -m "Catalogue build $(date -u +%F)" || echo nothing
+          git push -f origin catalogue-draft-new:catalogue-draft
+      - name: Save logs for debugging
+        if: always()
+        run: |
+          mkdir -p /tmp/dbg && cp /tmp/finalize.log /tmp/publish.log /tmp/dbg/ 2>/dev/null || true
+          ls -la data > /tmp/dbg/data-ls.txt 2>&1 || true
+          cd /tmp && rm -rf dbgrepo && mkdir dbgrepo && cd dbgrepo && git init -q && git checkout -q -b debug-log
+          cp /tmp/dbg/* . && git add . && git -c user.name=bot -c user.email=b@x.io commit -q -m logs
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" debug-log
