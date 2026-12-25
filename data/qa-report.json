@@ -1,0 +1,175 @@
+{
+ "built": "2026-12-08T18:10:26.160Z",
+ "approved": true,
+ "gates": [
+  {
+   "name": "every song has a verified artist",
+   "ok": true,
+   "detail": 9718
+  },
+  {
+   "name": "every song has a verified language",
+   "ok": true,
+   "detail": 9718
+  },
+  {
+   "name": "no duplicate video ids",
+   "ok": true,
+   "detail": 9718
+  },
+  {
+   "name": "duration 110-600 s",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "year never after upload year",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "every language has 100+ songs",
+   "ok": true,
+   "detail": "ok"
+  },
+  {
+   "name": "catalogue has 5000+ songs",
+   "ok": true,
+   "detail": 9718
+  },
+  {
+   "name": "not shrunk more than 35% vs last approved",
+   "ok": true,
+   "detail": "9718 vs 9718"
+  }
+ ],
+ "total": 9718,
+ "candidates": 0,
+ "pendingCount": 2712,
+ "pendingReasons": {
+  "lang-unverified": 1815,
+  "artist-unverified": 679,
+  "artist-language-conflict": 88,
+  "lang-ambiguous": 130
+ },
+ "byLang": {
+  "english": 1414,
+  "hindi": 1606,
+  "punjabi": 1729,
+  "haryanvi": 911,
+  "tamil": 626,
+  "bhojpuri": 772,
+  "marathi": 505,
+  "telugu": 656,
+  "gujarati": 465,
+  "bengali": 496,
+  "uk07": 295,
+  "himachali": 341
+ },
+ "withRealYear": 5997,
+ "artists": 4164,
+ "artistsWith10": 293,
+ "artistsWith20": 188,
+ "topArtists": [
+  [
+   "Arijit Singh",
+   163
+  ],
+  [
+   "Shreya Ghoshal",
+   151
+  ],
+  [
+   "Pawan Singh",
+   145
+  ],
+  [
+   "Anirudh",
+   119
+  ],
+  [
+   "Alka Yagnik",
+   109
+  ],
+  [
+   "Renuka Panwar",
+   105
+  ],
+  [
+   "Khesari Lal",
+   101
+  ],
+  [
+   "A. R. Rahman",
+   95
+  ],
+  [
+   "Sonu Nigam",
+   90
+  ],
+  [
+   "Priyanka Singh",
+   86
+  ],
+  [
+   "Udit Narayan",
+   85
+  ],
+  [
+   "Masoom Sharma",
+   84
+  ],
+  [
+   "Shilpi Raj",
+   82
+  ],
+  [
+   "Sid Sriram",
+   81
+  ],
+  [
+   "Sunidhi Chauhan",
+   76
+  ],
+  [
+   "Neha Kakkar",
+   71
+  ],
+  [
+   "Kumar Sanu",
+   71
+  ],
+  [
+   "Armaan Malik",
+   70
+  ],
+  [
+   "Kishore Kumar",
+   64
+  ],
+  [
+   "Pramod Premi",
+   63
+  ],
+  [
+   "Raju Punjabi",
+   62
+  ],
+  [
+   "Yo Yo Honey Singh",
+   62
+  ],
+  [
+   "Lata Mangeshkar",
+   62
+  ],
+  [
+   "Tulsi Kumar",
+   61
+  ],
+  [
+   "Meena Rana",
+   61
+  ]
+ ]
+}
